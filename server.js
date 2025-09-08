@@ -1,0 +1,91 @@
+const morgan = require('morgan');
+
+const dotenv = require('dotenv');
+dotenv.config();
+
+const express = require('express');
+const mongoose = require('mongoose');
+const methodOverride = require('method-override');
+
+const path = require('path');
+
+const PORT = 3000;
+const app = express();
+
+mongoose.connect(process.env.MONGODB_URI);
+mongoose.connection.on('connected', () => {
+    console.log(`Connected to MongoDB ${mongoose.connection.name}.`)
+});
+
+// Models
+const Car = require('./models/car.js');
+
+// Middleware
+app.use(methodOverride('_method'));
+app.use(express.urlencoded({ extended: false }));
+app.use(morgan('dev'));
+
+app.use(express.urlencoded({ extended: false }));
+app.use(methodOverride("_method"));
+
+app.use(express.static(path.join(__dirname, "public")));
+
+// Routes
+
+app.get('/', async (req, res) => {
+    res.render('index.ejs');
+});
+
+app.get('/cars/new', (req, res) => {
+    res.render('cars/new.ejs');
+});
+
+app.get('/cars', async (req, res) => {
+    const allCars = await Car.find();
+    res.render('cars/index.ejs', {
+        cars: allCars,
+    });
+});
+
+app.get('/cars/:carId', async (req, res) => {
+    const foundCar = await Car.findById(req.params.carId);
+    res.render('cars/show.ejs', {
+        car: foundCar,
+    });
+});
+
+app.get('/cars/:carId/edit', async (req, res) => {
+    const foundCar = await Car.findById(req.params.carId);
+    res.render('cars/edit.ejs', {
+        car: foundCar,
+    });
+});
+
+app.post('/cars', async (req, res) => {
+    if (req.body.isReadyToDrive === 'on') {
+        req.body.isReadyToDrive = 'true';
+    } else {
+        req.body.isReadyToDrive = 'false';
+    }
+    await Car.create(req.body);
+    res.redirect('/cars');
+});
+
+app.put('/cars/:carId', async (req, res) => {
+    if (req.body.isReadyToDrive === 'on') {
+        req.body.isReadyToDrive = 'true';
+    } else {
+        req.body.isReadyToDrive = 'false';
+    }
+    await Car.findByIdAndUpdate(req.params.carId, req.body);
+    res.redirect(`/cars/${req.params.carId}`);
+});
+
+app.delete('/cars/:carId', async (req, res) => {
+    await Car.findByIdAndDelete(req.params.carId);
+    res.redirect('/cars');
+})
+
+app.listen(PORT, () => {
+    console.log('Listening on PORT 3000')
+});
