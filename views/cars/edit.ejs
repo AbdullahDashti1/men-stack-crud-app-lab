@@ -1,22 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
 </head>
+
 <body>
     <a href="/cars/">Back to Browsing Cars</a>
-    <h1>Edit <%= car.name %></h1>
-    <form action="/cars/<%= car._id%>?_method=PUT" method = 'POST'>
+    <h1>Edit <%= car.name %>
+    </h1>
+    <form action="/cars/<%= car._id%>?_method=PUT" method='POST'>
         <label for="name">Car Model:</label>
         <input type="text" name="name" value="<%= car.name %>" />
+
+        <label for="year">Year:</label>
+        <input type="number" name="year" value="<%= car.year %>" />
 
         <label for="isReadyToDrive">Ready to Drive?</label>
         <input type="checkbox" name="isReadyToDrive" <% if (car.isReadyToDrive) { %>checked<% } %> />
 
-        <button type="submit">Update Car</button>
+            <button type="submit">Update Car</button>
     </form>
     <a href="/cars">Back to Browsing Cars</a>
 </body>
+
 </html>
